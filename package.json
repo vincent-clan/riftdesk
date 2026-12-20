@@ -1,0 +1,24 @@
+{
+  "name": "riftdesk",
+  "private": true,
+  "type": "module",
+  "packageManager": "bun@1.4.4",
+  "scripts": {
+    "dev": "nuxt dev --host 127.0.0.1 --port 3000",
+    "build": "nuxt build",
+    "generate": "nuxt generate",
+    "preview": "nuxt preview",
+    "start": "node --env-file=.env .output/server/index.mjs",
+    "postinstall": "nuxt prepare"
+  },
+  "dependencies": {
+    "nuxt": "4.7.1",
+    "vue": "latest",
+    "vue-router": "latest"
+  },
+  "description": "RiftDesk \u2014 a Nuxt 4 browser VNC client with a built-in WebSocket-to-TCP bridge and direct clipboard passthrough.",
+  "engines": {
+    "node": ">=22",
+    "bun": ">=1.4"
+  }
+}

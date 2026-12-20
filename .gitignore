@@ -1,0 +1,10 @@
+node_modules
+.nuxt
+.output
+.data
+.taste-skill
+.tmp
+dist
+*.log
+.env
+shots
