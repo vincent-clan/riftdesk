@@ -8,3 +8,5 @@ dist
 *.log
 .env
 shots
+docs/.vitepress/cache
+docs/.vitepress/dist

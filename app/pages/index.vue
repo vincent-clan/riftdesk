@@ -101,6 +101,7 @@ useHead(() => ({
           <div class="nav__item"><a class="nav__link" href="#faq">{{ t('nav.faq') }}</a></div>
         </nav>
         <div class="nav__actions">
+          <GithubLink tone="light" />
           <LangSwitch tone="light" />
           <a class="btn btn--primary" href="/console">{{ t('nav.openConsole') }}</a>
         </div>
@@ -344,6 +345,7 @@ useHead(() => ({
           </div>
           <div class="footer__legal">
             <span>&copy; 2026 RiftDesk</span>
+            <GithubLink tone="light" />
           </div>
         </div>
       </div>

@@ -52,6 +52,16 @@ VNC_PORT=5900
 
 旧版 noVNC 地址 `http://localhost:9000/vnc.html` 会保留查询参数并重定向到 `/console`。
 
+## 文档
+
+VitePress 文档源码位于 [`docs/`](docs/index.md)，中文版位于 [`docs/zh/`](docs/zh/index.md)。
+
+```bash
+bun run docs:dev      # 本地预览，默认 http://localhost:5173
+bun run docs:build    # 静态输出到 docs/.vitepress/dist
+bun run docs:preview
+```
+
 ## 端口与目标地址
 
 - 默认连接 `127.0.0.1:5900`。

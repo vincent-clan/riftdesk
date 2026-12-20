@@ -378,6 +378,7 @@ onBeforeUnmount(() => {
         <span v-if="desktopName" class="rd-desktop">{{ desktopName }}</span>
       </div>
       <div class="rd-os">
+        <GithubLink v-if="!isPreview" tone="dark" />
         <LangSwitch v-if="!isPreview" tone="dark" />
         <span class="rd-os__label">{{ t('c.os') }}</span>
         <strong>{{ displayOS }}</strong>
@@ -677,5 +678,7 @@ onBeforeUnmount(() => {
   .rd-standby__facts div { border-right: 0; border-bottom: 1px solid var(--rd-line); padding: 12px 0; }
   .rd-standby__facts div + div { padding-left: 0; }
   .rd-os__label { display: none; }
+  .rd-os { gap: 6px; }
+  .rd-shortcut { display: none; }
 }
 </style>

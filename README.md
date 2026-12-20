@@ -52,6 +52,16 @@ Note: on Windows, `node.exe` already has an inbound firewall rule in this enviro
 
 The legacy noVNC URL `http://localhost:9000/vnc.html` preserves query parameters and redirects to `/console`.
 
+## Documentation
+
+The VitePress documentation lives in [`docs/`](docs/index.md), with a Chinese edition in [`docs/zh/`](docs/zh/index.md).
+
+```bash
+bun run docs:dev      # local preview at http://localhost:5173
+bun run docs:build    # static output in docs/.vitepress/dist
+bun run docs:preview
+```
+
 ## Hosts and ports
 
 - Default target: `127.0.0.1:5900`.
