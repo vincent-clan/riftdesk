@@ -65,7 +65,7 @@ export default defineConfig({
         },
         footer: {
           message: 'RiftDesk is released under the MIT License. The RFB core under app/vnc is MPL 2.0.',
-          copyright: '© 2026 RiftDesk',
+          copyright: '© 2026 RiftDesk | Developed by Vincent-the-gamer',
         },
         returnToTopLabel: 'Return to top',
         sidebarMenuLabel: 'Menu',
@@ -115,7 +115,7 @@ export default defineConfig({
         },
         footer: {
           message: 'RiftDesk 采用 MIT 许可；app/vnc 下的 RFB 核心采用 MPL 2.0 许可。',
-          copyright: '© 2026 RiftDesk',
+          copyright: '© 2026 RiftDesk ｜ 由Vincent-the-gamer开发',
         },
         returnToTopLabel: '回到顶部',
         sidebarMenuLabel: '菜单',
