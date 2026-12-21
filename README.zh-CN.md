@@ -50,8 +50,6 @@ VNC_PORT=5900
 
 注意：Windows 防火墙对 `node.exe` 已有放行规则；若用 `bun.exe` 运行，需要手动允许 `bun.exe` 入站，否则远程无法访问 9000 端口。
 
-旧版 noVNC 地址 `http://localhost:9000/vnc.html` 会保留查询参数并重定向到 `/console`。
-
 ## 文档
 
 VitePress 文档源码位于 [`docs/`](docs/index.md)，中文版位于 [`docs/zh/`](docs/zh/index.md)。

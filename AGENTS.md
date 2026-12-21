@@ -21,7 +21,7 @@ RiftDesk is a Nuxt 4 browser VNC client. One process serves the UI and upgrades 
 - `app/i18n/messages.ts` — all UI strings for `zh` and `en` under a flat key map (`meta.*`, `nav.*`, landing copy, `c.*` console keys). Add both languages together.
 - `app/vnc/core/` — vendored noVNC RFB client from the `vince-whale/noVNC` fork (MPL 2.0, see `app/vnc/LICENSE.txt`, `AUTHORS`). Entry: `rfb.js`; also `clipboard.js`, `websock.js`, `display.js`, `decoders/`, `input/`, `crypto/`, `util/`, `vendor/pako`. Project-specific clipboard/OS-detection edits live in `rfb.js` and `util/strings.js`; keep upstream style.
 - `server/routes/ws.ts` — Nitro `/ws` handler: validates `host`/`port` query (falls back to `VNC_HOST`/`VNC_PORT`, default `127.0.0.1:5900`), opens a TCP socket, forwards binary frames both ways, closes the peer on errors.
-- `server/middleware/legacy-redirect.ts` — 302 `/vnc.html` and `/vnc_lite.html` → `/console`, preserving query.
+
 - `public/` — static assets: `assets/` design-system CSS/JS + icons, `demo/remote-desktop.png`, `css/landing.css`, `favicon.svg`, `share.jpg`.
 - `docs/` — VitePress site (English root, `docs/zh/` Chinese mirror). `docs/.vitepress/config.mts` defines both locales' nav/sidebar — update both when adding a page. Theme in `docs/.vitepress/theme/`.
 - `README.md` / `README.zh-CN.md` — user-facing overview, env vars, URL params.

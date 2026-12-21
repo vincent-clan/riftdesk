@@ -50,8 +50,6 @@ VNC_PORT=5900
 
 Note: on Windows, `node.exe` already has an inbound firewall rule in this environment. If you run the server with `bun.exe` instead, allow `bun.exe` inbound, otherwise remote clients cannot reach port 9000.
 
-The legacy noVNC URL `http://localhost:9000/vnc.html` preserves query parameters and redirects to `/console`.
-
 ## Documentation
 
 The VitePress documentation lives in [`docs/`](docs/index.md), with a Chinese edition in [`docs/zh/`](docs/zh/index.md).

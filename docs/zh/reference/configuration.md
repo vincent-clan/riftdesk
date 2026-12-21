@@ -40,13 +40,6 @@ ws://<riftdesk-host>:<port>/ws?host=<vnc-host>&port=<vnc-port>
 
 查询参数会覆盖服务端默认值。桥接为一对一：每个浏览器 WebSocket 对应一个 TCP 连接。
 
-## 旧地址
-
-| 旧路径 | 行为 |
-| --- | --- |
-| `/vnc.html` | `302` 重定向到 `/console`，保留查询参数。 |
-| `/vnc_lite.html` | `302` 重定向到 `/console`，保留查询参数。 |
-
 ## 浏览器存储
 
 | Key | 值 |

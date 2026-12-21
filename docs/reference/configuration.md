@@ -40,13 +40,6 @@ ws://<riftdesk-host>:<port>/ws?host=<vnc-host>&port=<vnc-port>
 
 Query parameters override the server defaults. The bridge is one-to-one: each browser WebSocket maps to one TCP socket.
 
-## Legacy URLs
-
-| Legacy path | Behavior |
-| --- | --- |
-| `/vnc.html` | `302` redirect to `/console` with the same query string. |
-| `/vnc_lite.html` | `302` redirect to `/console` with the same query string. |
-
 ## Browser storage
 
 | Key | Values |

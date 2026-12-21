@@ -58,20 +58,6 @@ The `/ws` endpoint accepts `host` and `port` query parameters when you need a di
 ws://localhost:9000/ws?host=127.0.0.1&port=5901
 ```
 
-## Legacy URL compatibility
-
-Old links to `/vnc.html` or `/vnc_lite.html` keep their query string and redirect to `/console`. For example:
-
-```text
-http://localhost:9000/vnc.html?clipboard_encoding=gbk
-```
-
-redirects to:
-
-```text
-http://localhost:9000/console?clipboard_encoding=gbk
-```
-
 ## Next steps
 
 - [Clipboard guide](/guide/clipboard) — text, images, encoding and remote copy behavior.

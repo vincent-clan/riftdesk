@@ -58,20 +58,6 @@ Windows 上 `node.exe` 通常已有入站放行规则。如果改用 `bun.exe` �
 ws://localhost:9000/ws?host=127.0.0.1&port=5901
 ```
 
-## 旧地址兼容
-
-旧版 `/vnc.html` 或 `/vnc_lite.html` 链接会保留查询参数并重定向到 `/console`：
-
-```text
-http://localhost:9000/vnc.html?clipboard_encoding=gbk
-```
-
-会跳转到：
-
-```text
-http://localhost:9000/console?clipboard_encoding=gbk
-```
-
 ## 下一步
 
 - [剪贴板指南](/zh/guide/clipboard) — 文本、图片、编码与远端复制回写。
