@@ -106,11 +106,11 @@ ws://localhost:3000/ws?host=127.0.0.1&port=5900
 - `app/pages/index.vue` — landing page (red / black / cream editorial visual direction with cut-paper angular panels, large type and comic-style layouts; no game assets or characters are used).
 - `app/pages/console.vue` — console page.
 - `app/components/RiftConsole.vue` — console component: connection form, clipboard encoding, quality, shortcuts, extra keys and remote canvas.
-- `app/vnc/core/` — RFB client core ported from the `vince-whale/noVNC` fork (with this project's clipboard and OS detection changes), MPL 2.0.
+- `app/vnc/core/` — vendored RFB client core (with this project's clipboard and OS detection changes), MPL 2.0.
 - `server/routes/ws.ts` — Nitro WebSocket → TCP bridge.
 - `public/assets/` — design system assets; `public/demo/remote-desktop.png` is the demo desktop image used in the console preview.
 
 ## License
 
 - RiftDesk code: MIT (see `LICENSE`).
-- noVNC core under `app/vnc/`: MPL 2.0 (see `app/vnc/LICENSE.txt` and `app/vnc/AUTHORS`).
+- RFB core under `app/vnc/`: MPL 2.0 (see `app/vnc/LICENSE.txt` and `app/vnc/AUTHORS`).

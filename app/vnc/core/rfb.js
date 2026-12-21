@@ -318,6 +318,10 @@ export default class RFB extends EventTargetMixin {
         this._keyboard.onkeyevent = this._handleKeyEvent.bind(this);
         this._keyboard.clipboardPaste = true;
         this._keyboard.pasteShortcut = (this._remoteOS === 'macos') ? 'cmd' : 'ctrl';
+        this._asyncClipboard.onpasteimagestart = () => {
+            this._pendingPasteFlush = true;
+            this._keyboard.holdDeferredPaste(2000);
+        };
         this._remoteCapsLock = null; // Null indicates unknown or irrelevant
         this._remoteNumLock = null;
 

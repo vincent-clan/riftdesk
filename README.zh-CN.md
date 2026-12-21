@@ -106,11 +106,11 @@ ws://localhost:3000/ws?host=127.0.0.1&port=5900
 - `app/pages/index.vue` — 产品首页（红 / 黑 / 米白的编辑式视觉方向，使用斜切纸片、大字号排版与漫画式分镜；不使用游戏素材或角色）。
 - `app/pages/console.vue` — 控制台页面。
 - `app/components/RiftConsole.vue` — 控制台组件：连接表单、剪贴板编码、画质、快捷键、按键与远程画布。
-- `app/vnc/core/` — 移植自 noVNC fork `vince-whale/noVNC` 的 RFB 客户端核心（含本项目的剪贴板与系统识别修改），MPL 2.0。
+- `app/vnc/core/` — 随项目内置的 RFB 客户端核心（含本项目的剪贴板与系统识别修改），MPL 2.0。
 - `server/routes/ws.ts` — Nitro WebSocket → TCP 桥接。
 - `public/assets/` — 设计系统资源；`public/demo/remote-desktop.png` 为控制台首页预览用的演示桌面画面。
 
 ## 许可
 
 - RiftDesk 自身代码：MIT（见 `LICENSE`）。
-- `app/vnc/` 下的 noVNC 核心代码：MPL 2.0，见 `app/vnc/LICENSE.txt` 与 `app/vnc/AUTHORS`。
+- `app/vnc/` 下的 RFB 核心代码：MPL 2.0，见 `app/vnc/LICENSE.txt` 与 `app/vnc/AUTHORS`。

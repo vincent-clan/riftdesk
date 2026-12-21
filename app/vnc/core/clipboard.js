@@ -113,6 +113,43 @@ async function imageBlobToDib(blob) {
     return dib;
 }
 
+async function blobSignature(blob) {
+    const type = blob.type || '';
+    const size = blob.size || 0;
+    try {
+        if (typeof crypto !== 'undefined' && crypto.subtle &&
+            typeof blob.arrayBuffer === 'function') {
+            const digest = await crypto.subtle.digest('SHA-256', await blob.arrayBuffer());
+            let hex = '';
+            for (const byte of new Uint8Array(digest)) {
+                hex += byte.toString(16).padStart(2, '0');
+            }
+            return `${type}:${size}:${hex}`;
+        }
+    } catch {
+        // Fall back to a cheap content hash below.
+    }
+    try {
+        const bytes = new Uint8Array(await blob.arrayBuffer());
+        let hash = 2166136261;
+        for (let i = 0; i < bytes.length; i++) {
+            hash ^= bytes[i];
+            hash = Math.imul(hash, 16777619);
+        }
+        return `${type}:${size}:${hash >>> 0}`;
+    } catch {
+        return `${type}:${size}`;
+    }
+}
+
+function imageTypeRank(type) {
+    if (type === 'image/png') return 0;
+    if (type === 'image/jpeg' || type === 'image/webp') return 1;
+    if (type === 'image/gif' || type === 'image/bmp') return 2;
+    if (type === 'image/svg+xml') return 9;
+    return 5;
+}
+
 export default class AsyncClipboard {
     constructor(target) {
         this._target = target || null;
@@ -125,6 +162,9 @@ export default class AsyncClipboard {
         this._pendingLocalWrite = null;
         this._pendingLocalImage = null;
         this._retryArmed = false;
+        this._lastImageSignature = null;
+        this._clipboardReadable = false;
+        this._pollTimer = null;
 
         this._eventHandlers = {
             'focus': this._handleFocus.bind(this),
@@ -137,6 +177,7 @@ export default class AsyncClipboard {
 
         this.onpaste = () => {};
         this.onpasteimage = () => {};
+        this.onpasteimagestart = () => {};
     }
 
     // ===== PRIVATE METHODS =====
@@ -157,6 +198,80 @@ export default class AsyncClipboard {
         this._handleFocus();
     }
 
+    async _readImageFromItems(items) {
+        for (const item of items || []) {
+            const imageTypes = (item.types || [])
+                .filter(type => type.startsWith('image/'))
+                .sort((a, b) => imageTypeRank(a) - imageTypeRank(b));
+            for (const imageType of imageTypes) {
+                try {
+                    const blob = await item.getType(imageType);
+                    const dib = await imageBlobToDib(blob);
+                    return { blob, dib };
+                } catch (error) {
+                    Log.Debug("Clipboard image format skipped: ", imageType, error);
+                }
+            }
+        }
+        return null;
+    }
+
+    async _readImageFromPasteEvent(event) {
+        const clipboardData = event.clipboardData;
+        if (!clipboardData) return null;
+
+        const candidates = [];
+        if (clipboardData.items) {
+            for (const item of clipboardData.items) {
+                if (item.kind === 'file' && item.type.startsWith('image/')) {
+                    const file = item.getAsFile();
+                    if (file) candidates.push(file);
+                }
+            }
+        }
+        if (!candidates.length && clipboardData.files) {
+            for (const file of clipboardData.files) {
+                if (file.type && file.type.startsWith('image/')) {
+                    candidates.push(file);
+                }
+            }
+        }
+
+        candidates.sort((a, b) => imageTypeRank(a.type) - imageTypeRank(b.type));
+        for (const file of candidates) {
+            try {
+                const dib = await imageBlobToDib(file);
+                return { blob: file, dib };
+            } catch (error) {
+                Log.Debug("Clipboard paste image format skipped: ", file.type, error);
+            }
+        }
+        return null;
+    }
+
+    _startPolling() {
+        if (this._pollTimer || typeof document === 'undefined') return;
+        const tick = async () => {
+            this._pollTimer = null;
+            if (!this._grabbed) return;
+            if (this._clipboardReadable &&
+                document.visibilityState !== 'hidden' &&
+                document.hasFocus()) {
+                await this._handleFocus();
+            }
+            if (this._grabbed) {
+                this._pollTimer = setTimeout(tick, 800);
+            }
+        };
+        this._pollTimer = setTimeout(tick, 800);
+    }
+
+    _stopPolling() {
+        if (!this._pollTimer) return;
+        clearTimeout(this._pollTimer);
+        this._pollTimer = null;
+    }
+
     async _handleFocus() {
         if (!this._grabbed) return;
         if (!(await this._ensureAvailable())) return;
@@ -164,20 +279,24 @@ export default class AsyncClipboard {
 
         this._reading = true;
         const token = ++this._syncToken;
+        let readSucceeded = false;
         try {
             // Prefer an image when the clipboard contains one; readText()
             // would reject or return an unrelated text representation.
             if (navigator.clipboard && typeof navigator.clipboard.read === 'function') {
                 try {
                     const items = await navigator.clipboard.read();
-                    for (const item of items || []) {
-                        const imageType = item.types.find((type) => type.startsWith('image/'));
-                        if (!imageType) continue;
-                        const blob = await item.getType(imageType);
-                        const dib = await imageBlobToDib(blob);
+                    readSucceeded = true;
+                    const image = await this._readImageFromItems(items);
+                    if (token !== this._syncToken) return;
+                    if (image) {
+                        const signature = await blobSignature(image.blob);
                         if (token !== this._syncToken) return;
+                        this._clipboardReadable = true;
+                        if (signature && signature === this._lastImageSignature) return;
+                        this._lastImageSignature = signature;
                         this._lastText = null;
-                        this.onpasteimage(dib);
+                        this.onpasteimage(image.dib);
                         return;
                     }
                 } catch (error) {
@@ -187,13 +306,17 @@ export default class AsyncClipboard {
             }
 
             const text = await navigator.clipboard.readText();
+            readSucceeded = true;
             // A newer paste event or clipboard write superseded this read.
             if (token !== this._syncToken) return;
+            this._clipboardReadable = true;
             if (!text || text === this._lastText) return;
             this._lastText = text;
+            this._lastImageSignature = null;
             this.onpaste(text);
         } catch (error) {
-            Log.Error("Clipboard read failed: ", error);
+            if (!readSucceeded) this._clipboardReadable = false;
+            Log.Debug("Clipboard read failed: ", error);
         } finally {
             this._reading = false;
         }
@@ -211,26 +334,25 @@ export default class AsyncClipboard {
             return;
         }
 
-        const items = event.clipboardData?.items;
-        let imageFile = null;
-        if (items) {
-            for (const item of items) {
-                if (item.kind === 'file' && item.type.startsWith('image/')) {
-                    imageFile = item.getAsFile();
-                    if (imageFile) break;
-                }
-            }
+        const hasImageItems = Boolean(event.clipboardData?.items &&
+            Array.from(event.clipboardData.items).some(item =>
+                item.kind === 'file' && item.type.startsWith('image/')));
+        if (hasImageItems) {
+            this.onpasteimagestart();
         }
-        if (imageFile) {
+        const image = await this._readImageFromPasteEvent(event);
+        if (image) {
             this._syncToken++;
             this._lastText = null;
-            try {
-                const dib = await imageBlobToDib(imageFile);
-                this.onpasteimage(dib);
-            } catch (error) {
-                Log.Error("Clipboard image paste failed: ", error);
-                this._handleFocus();
-            }
+            const signature = await blobSignature(image.blob);
+            if (signature) this._lastImageSignature = signature;
+            this.onpasteimage(image.dib);
+            return;
+        }
+        if (hasImageItems) {
+            // The paste event exposed an image format we cannot decode.
+            // Retry through the async clipboard which may offer PNG too.
+            this._handleFocus();
             return;
         }
 
@@ -241,6 +363,7 @@ export default class AsyncClipboard {
             // older clipboard item (e.g. from Raycast/Tinycast switching).
             this._syncToken++;
             this._lastText = text;
+            this._lastImageSignature = null;
             this.onpaste(text);
         } else {
             // Fall back to the async clipboard when the event does not
@@ -309,7 +432,7 @@ export default class AsyncClipboard {
         const selection = window.getSelection();
         selection?.removeAllRanges();
         selection?.addRange(range);
-        let ok = false;
+        let ok;
         try {
             ok = document.execCommand('copy');
         } catch {
@@ -320,7 +443,7 @@ export default class AsyncClipboard {
         URL.revokeObjectURL(url);
         if (previousFocus && previousFocus !== document.body &&
             typeof previousFocus.focus === 'function') {
-            try { previousFocus.focus({ preventScroll: true }) } catch { /* ignore */ }
+            try { previousFocus.focus({ preventScroll: true }); } catch { /* ignore */ }
         }
         return ok;
     }
@@ -403,6 +526,7 @@ export default class AsyncClipboard {
         // Remote clipboard updates win over any in-flight local read.
         this._syncToken++;
         this._lastText = text;
+        this._lastImageSignature = null;
 
         if (typeof navigator !== 'undefined' && navigator.clipboard &&
             typeof navigator.clipboard.writeText === 'function') {
@@ -423,6 +547,7 @@ export default class AsyncClipboard {
         this._lastText = null;
         try {
             const blob = await dibToPngBlob(dib);
+            this._lastImageSignature = await blobSignature(blob);
             if (await this._writeImageBlob(blob)) return true;
             this._queueLocalImage(blob);
             return false;
@@ -450,6 +575,8 @@ export default class AsyncClipboard {
                     window.addEventListener('focus', this._eventHandlers.focus);
                     document.addEventListener('visibilitychange',
                                               this._eventHandlers.visibilitychange);
+                    this._handleFocus();
+                    this._startPolling();
                 }
             });
     }
@@ -457,6 +584,8 @@ export default class AsyncClipboard {
     ungrab() {
         if (!this._target) return;
         this._grabbed = false;
+        this._stopPolling();
+        this._clipboardReadable = false;
         this._syncToken++;
         this._pendingLocalWrite = null;
         this._pendingLocalImage = null;

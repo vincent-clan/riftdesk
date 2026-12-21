@@ -10,6 +10,10 @@ RiftDesk keeps clipboard work out of a menu. Copy text or an image on your compu
 
 RiftDesk sends the clipboard payload to the VNC server, waits for the extended clipboard handshake where the server requires one, then sends the paste shortcut.
 
+### Automatic clipboard refresh
+
+While a session is connected and the page is visible and focused, RiftDesk checks the browser clipboard about once every 0.8 seconds when clipboard read permission is available. A new image or text is sent to the remote clipboard without needing a window focus change or a paste shortcut. Images are deduplicated by content hash so the same clipboard image is not sent repeatedly. Focus, visibility and `paste` events still trigger an immediate sync, and a clipboard written by the remote side is not echoed back.
+
 ### Standard text clipboard
 
 For standard RFB `ClientCutText` / `ServerCutText`, the **UTF-8 / GBK** selector in the clipboard panel decides the text encoding. Choose:
