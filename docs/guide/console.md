@@ -27,6 +27,10 @@ Presets adjust the RFB `qualityLevel` and `compressionLevel` pseudo-encodings. T
 
 Servers that ignore JPEG/quality pseudo-encodings still honor raw/RRE/Hextile behavior; the preset never changes the protocol version.
 
+## Sidebar layout
+
+Use the chevron button at the top right of the left panel to collapse it and give the remote canvas the full width. The expand button stays at the top left of the stage. The chosen state is saved in `localStorage` under `riftdesk.sidebarCollapsed`.
+
 ## Shortcuts and extra keys
 
 - **Paste:** `Ctrl+V` or `Cmd+V` in the browser. RiftDesk detects the remote server OS from handshake hints and sends `Ctrl+V` on Windows/Linux or `Cmd+V` on macOS.
@@ -61,6 +65,7 @@ The console saves preferences in `localStorage`:
 | `riftdesk.quality` | `smooth`, `balanced`, `high` |
 | `riftdesk.clipboardEncoding` | `utf-8`, `gbk` |
 | `riftdesk.showDotCursor` | `true`, `false` |
+| `riftdesk.sidebarCollapsed` | `true`, `false` |
 | `riftdesk.language` | `zh`, `en` |
 
 The language switch in the console and landing page uses `riftdesk.language`, with Chinese as the default.

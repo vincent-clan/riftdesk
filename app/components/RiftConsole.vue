@@ -36,6 +36,7 @@ const promptTypes = ref<string[]>([])
 const promptUsername = ref('')
 const promptPassword = ref('')
 const fullscreen = ref(false)
+const sidebarCollapsed = ref(false)
 
 const viewportRef = ref<HTMLElement | null>(null)
 const shellRef = ref<HTMLElement | null>(null)
@@ -283,6 +284,10 @@ function submitCredentials() {
   }
 }
 
+function toggleSidebar() {
+  sidebarCollapsed.value = !sidebarCollapsed.value
+}
+
 function focusRemote() {
   if (rfb.value && connected.value) {
     try { rfb.value.focus({ preventScroll: true }) } catch { /* ignore */ }
@@ -344,8 +349,18 @@ watch(quality, (value) => {
   rfb.value.compressionLevel = preset.compressionLevel
 })
 
+watch(sidebarCollapsed, (value) => {
+  if (isPreview.value) return
+  try { localStorage.setItem('riftdesk.sidebarCollapsed', value ? 'true' : 'false') } catch { /* ignore */ }
+})
+
 onMounted(() => {
-  if (!isPreview.value) readQuerySetup()
+  if (!isPreview.value) {
+    readQuerySetup()
+    try {
+      if (localStorage.getItem('riftdesk.sidebarCollapsed') === 'true') sidebarCollapsed.value = true
+    } catch { /* ignore */ }
+  }
   document.addEventListener('fullscreenchange', onFullscreenChange)
 })
 
@@ -386,8 +401,11 @@ onBeforeUnmount(() => {
       </div>
     </header>
 
-    <div class="rd-body">
-      <aside class="rd-side">
+    <div class="rd-body" :class="{ 'rd-body--side-collapsed': sidebarCollapsed && !isPreview }">
+      <aside v-show="!sidebarCollapsed || isPreview" id="rd-side" class="rd-side">
+        <button v-if="!isPreview" type="button" class="rd-side-toggle" :aria-label="t('c.collapseSidebar')" :title="t('c.collapseSidebar')" aria-controls="rd-side" :aria-expanded="!sidebarCollapsed" @click="toggleSidebar">
+          <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M11 4 6 9l5 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
         <section class="rd-block rd-block--session">
           <h3 class="rd-block__title"><i class="rd-cut" aria-hidden="true"></i>{{ t('c.session') }}</h3>
           <template v-if="!isPreview">
@@ -468,6 +486,9 @@ onBeforeUnmount(() => {
       </aside>
 
       <section class="rd-stage" :data-state="isPreview ? 'connected' : status">
+        <button v-if="!isPreview && sidebarCollapsed" type="button" class="rd-side-open" :aria-label="t('c.expandSidebar')" :title="t('c.expandSidebar')" aria-controls="rd-side" :aria-expanded="false" @click="toggleSidebar">
+          <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M7 4l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
         <div class="rd-stage__deco" aria-hidden="true"></div>
 
         <template v-if="isPreview">
@@ -576,8 +597,18 @@ onBeforeUnmount(() => {
 .rd-os strong { font-weight: 500; }
 .rd-shortcut { background: var(--rd-red); color: var(--rd-paper); border-radius: 2px; padding: 3px 7px; font-family: "JetBrains Mono", monospace; font-size: 10px; font-weight: 500; }
 
-.rd-body { display: grid; grid-template-columns: 264px minmax(0, 1fr); min-height: 0; flex: 1; }
-.rd-side { background: #100e0e; border-right: 1px solid var(--rd-line); padding: 16px 14px 12px; display: flex; flex-direction: column; gap: 14px; overflow: auto; }
+ .rd-body { display: grid; grid-template-columns: 264px minmax(0, 1fr); min-height: 0; flex: 1; }
+ .rd-body--side-collapsed { grid-template-columns: minmax(0, 1fr); }
+ .rd-side { position: relative; background: #100e0e; border-right: 1px solid var(--rd-line); padding: 16px 14px 12px; display: flex; flex-direction: column; gap: 14px; overflow: auto; }
+ .rd-side-toggle, .rd-side-open { width: 28px; height: 28px; display: inline-grid; place-items: center; padding: 0; border: 1px solid var(--rd-line); border-radius: 2px; background: #181515; color: var(--rd-muted); cursor: pointer; z-index: 4; }
+ .rd-side-toggle { position: absolute; top: 12px; right: 8px; }
+ .rd-side-toggle:hover, .rd-side-open:hover { color: var(--rd-paper); border-color: var(--rd-red-soft); }
+ .rd-side-toggle:focus-visible, .rd-side-open:focus-visible { outline: 2px solid var(--rd-red-soft); outline-offset: 2px; }
+ .rd-side-toggle svg { width: 16px; height: 16px; }
+ .rd-side-open { position: absolute; top: 10px; left: 10px; background: rgba(18, 16, 16, 0.88); color: var(--rd-paper); }
+ .rd-side-open svg { width: 16px; height: 16px; }
+ .rd-side > .rd-block--session .rd-block__title { padding-right: 32px; }
+ .rd-stage > .rd-side-open { z-index: 4; }
 .rd-block { border-top: 1px solid var(--rd-line); padding-top: 14px; }
 .rd-block:first-child { border-top: 0; padding-top: 0; }
 .rd-block__title { margin: 0 0 10px; display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 500; color: var(--rd-muted); }

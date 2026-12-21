@@ -55,6 +55,7 @@ Query parameters override the server defaults. The bridge is one-to-one: each br
 | `riftdesk.quality` | `smooth`, `balanced`, `high` |
 | `riftdesk.clipboardEncoding` | `utf-8`, `gbk` |
 | `riftdesk.showDotCursor` | `true`, `false` |
+| `riftdesk.sidebarCollapsed` | `true`, `false` |
 
 ## Project scripts
 

@@ -27,6 +27,10 @@
 
 不识别 JPEG / quality 伪编码的服务端仍按原有 raw / RRE / Hextile 行为工作；画质预设不会改变 RFB 协议版本。
 
+## 侧栏布局
+
+点击左侧面板右上角的箭头按钮可收起侧栏，把完整宽度留给远程画布；收起后舞台左上角会保留展开按钮。状态保存在 `localStorage` 的 `riftdesk.sidebarCollapsed`。
+
 ## 快捷键与常用按键
 
 - **粘贴**：在浏览器中按 `Ctrl+V` 或 `Cmd+V`。RiftDesk 根据握手线索识别远端系统，Windows / Linux 发送 `Ctrl+V`，macOS 发送 `Cmd+V`。
@@ -61,6 +65,7 @@ http://localhost:9000/console?host=192.168.1.20&port=5901&clipboard_encoding=gbk
 | `riftdesk.quality` | `smooth`、`balanced`、`high` |
 | `riftdesk.clipboardEncoding` | `utf-8`、`gbk` |
 | `riftdesk.showDotCursor` | `true`、`false` |
+| `riftdesk.sidebarCollapsed` | `true`、`false` |
 | `riftdesk.language` | `zh`、`en` |
 
 控制台和首页的语言切换都使用 `riftdesk.language`，默认中文。

@@ -55,6 +55,7 @@ ws://<riftdesk-host>:<port>/ws?host=<vnc-host>&port=<vnc-port>
 | `riftdesk.quality` | `smooth`、`balanced`、`high` |
 | `riftdesk.clipboardEncoding` | `utf-8`、`gbk` |
 | `riftdesk.showDotCursor` | `true`、`false` |
+| `riftdesk.sidebarCollapsed` | `true`、`false` |
 
 ## 项目脚本
 
